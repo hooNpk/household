@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가정생활 집안일 분배표</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Serif+KR:wght@500;700;800&display=swap');
+:root{--navy:#172d49;--ink:#202733;--muted:#687587;--paper:#fbfaf6;--line:#d4dbe3;--pale:#edf1f5}
+*{box-sizing:border-box}body{margin:0;background:#eef0f3;color:var(--ink);font-family:'Noto Sans KR',sans-serif}
+header{background:var(--navy);color:white;padding:34px max(22px,calc((100% - 1440px)/2));}
+.kicker{font-size:12px;letter-spacing:3px;opacity:.8}h1{font-family:'Noto Serif KR',serif;font-size:34px;margin:8px 0 10px}header p{margin:0;line-height:1.7;color:#e5eaf0}
+main{max-width:1440px;margin:24px auto;padding:0 20px 60px}
+.weight-grid{display:flex;flex-direction:column;gap:18px;padding:16px}.weight-row{display:grid;gap:12px}.weight-row.responsibility{grid-template-columns:repeat(3,minmax(130px,1fr))}.weight-row.intensity{grid-template-columns:repeat(4,minmax(130px,1fr))}
+.weight-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--navy)}
+.weight-grid label span{font-size:11px;font-weight:400;color:var(--muted)}
+.weight-grid input{width:100%;font-size:16px;font-weight:700}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:25px;color:var(--navy)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button,.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--navy);color:white;font:600 13px inherit;cursor:pointer}
+button.light{background:#e8edf3;color:var(--navy);border:1px solid #cbd4df}
+input,select{font:inherit;border:1px solid #cbd3dd;border-radius:7px;padding:8px;background:white;color:var(--ink);max-width:100%}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.filters input{min-width:220px}
+.note{font-size:13px;color:var(--muted);line-height:1.7;margin:0 0 16px}
+.group{margin:18px 0 24px;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.group h2{font-size:17px;margin:0;padding:14px 16px;background:var(--pale);color:var(--navy);border-bottom:1px solid var(--line)}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1060px;table-layout:fixed;font-size:13px}
+th{background:#f7f8fa;color:#34445a;text-align:left;font-weight:700;position:sticky;top:0}
+th,td{padding:8px 5px;border-bottom:1px solid #e6e9ed;vertical-align:top}
+tr:last-child td{border-bottom:0}.num{color:#8290a1;text-align:center;white-space:nowrap}.task input{font-weight:700}.detail{color:#586575;line-height:1.5}
+
+td input,td select{width:100%;min-width:0;padding:7px 6px}
+th.del,td.del{position:sticky;right:0;background:white;text-align:center;box-shadow:-6px 0 6px -6px rgba(23,45,73,.25)}th.del{background:#f7f8fa;z-index:1}
+.delete-btn{background:#f7e9e8;color:#8d302b;border:1px solid #ebc9c6;padding:6px 8px;font-size:12px;white-space:nowrap}.delete-btn:hover{background:#8d302b;color:white}.add-in-category{margin:10px 12px 12px;background:#e8edf3;color:var(--navy);border:1px solid #cbd4df}
+
+.intensity-tag{display:inline-block;padding:3px 8px;border-radius:20px;font-weight:700;font-size:12px}
+.low{background:#e9f2ec;color:#28613c}.mid{background:#fff2d9;color:#805600}.high{background:#fbe7e5;color:#963c35}.variable{background:#ece9f6;color:#55427e}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 16px}
+.workload-inner{padding:18px}.ratio-line{display:grid;grid-template-columns:90px 1fr 90px;gap:14px;align-items:center;margin:10px 0 20px;text-align:center}.ratio-line small{display:block;color:var(--muted)}.ratio-line strong{font-size:25px;color:var(--navy)}.ratio-bar{height:24px;display:flex;border-radius:30px;overflow:hidden;background:#e9edf2}.ratio-bar span{display:block;height:100%;transition:width .3s}.workload-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.workload-cards .stat strong{font-size:22px}.footer{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;line-height:1.8;font-size:13px}
+.member-list{display:flex;flex-direction:column;gap:8px;padding:16px 16px 4px}
+.member-row{display:grid;grid-template-columns:14px minmax(140px,240px) 120px auto 1fr;gap:10px;align-items:center}
+.member-row .dot{width:14px;height:14px;border-radius:50%}.member-row label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.member-row .name{font-weight:700}.member-row .target{width:70px;text-align:right}.member-row .delete-btn{justify-self:start}
+.member-actions{display:flex;gap:12px;align-items:center;padding:8px 16px 0}.target-sum{font-size:12px;color:var(--muted)}.target-sum.warn{color:#963c35;font-weight:700}
+.members .note{padding:0 16px;margin:10px 0 16px}
+.ratio-legend{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;font-size:13px;margin:8px 0 18px}.ratio-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.workload-cards .stat small b{color:var(--ink)}.workload-cards .stat em{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:4px}
+.footer h3{margin:0 0 8px;color:var(--navy)}
+@media(max-width:700px){.member-row{grid-template-columns:14px 1fr 110px auto}.member-row>span:last-child{display:none}.weight-row.responsibility,.weight-row.intensity{grid-template-columns:repeat(2,minmax(120px,1fr))}h1{font-size:26px}.summary{grid-template-columns:repeat(2,1fr)}main{padding:0 10px 40px}}
+@media print{.weight-row.responsibility{grid-template-columns:repeat(3,1fr)}.weight-row.intensity{grid-template-columns:repeat(4,1fr)}body{background:white}header{padding:22px 28px}.toolbar,.filters{display:none}main{max-width:none;margin:0;padding:12px}.group{break-inside:avoid}table{font-size:10px;min-width:0;table-layout:auto}th,td{padding:6px 5px}th.del,td.del,col:last-child{display:none}select{border:0;appearance:none;padding:0} .members .delete-btn,.member-actions{display:none}}
+</style></head>
+<body>
+<header><div class="kicker">HOUSEHOLD OPERATIONS · APPENDIX 01</div>
+<h1>가정생활 집안일 분배표</h1>
+<p><span id="memberNames"></span> 가족의 가정 운영을 위한 업무 목록 및 책임 배정표<br>실행 책임 · 관리 책임 · 구매 책임 · 수행 주기 · 업무 강도를 구분하여 관리합니다.</p></header>
+<main>
+<section class="group members">
+<h2>가족 구성원</h2>
+<div id="memberList" class="member-list"></div>
+<div class="member-actions"><button onclick="addMember()">＋ 구성원 추가</button><span id="targetSum" class="target-sum"></span></div>
+<p class="note">이름을 바꾸면 표의 책임 배정과 아래 분배 비율에 바로 반영됩니다. 목표 비율은 합이 100%가 되도록 입력하세요. 모두 비워 두면 목표와 비교하지 않습니다.</p>
+</section>
+<section class="group weight-settings">
+<h2>계산 가중치 설정</h2>
+<div class="weight-grid">
+ <div class="weight-row responsibility">
+  <label>실행 가중치 <span>실제 작업 수행</span><input id="weightExecute" type="number" min="0" max="10" step="0.05" value="1.00"></label>
+  <label>관리 가중치 <span>일정·재고·필요 시점 관리</span><input id="weightManage" type="number" min="0" max="10" step="0.05" value="0.40"></label>
+  <label>구매 가중치 <span>구매·주문·보충 관리</span><input id="weightPurchase" type="number" min="0" max="10" step="0.05" value="0.25"></label>
+ </div>
+ <div class="weight-row intensity">
+  <label>강도: 하<input id="intensityLow" type="number" min="0" max="10" step="0.1" value="1.0"></label>
+  <label>강도: 중<input id="intensityMid" type="number" min="0" max="10" step="0.1" value="1.5"></label>
+  <label>강도: 상<input id="intensityHigh" type="number" min="0" max="10" step="0.1" value="2.2"></label>
+  <label>강도: 변동<input id="intensityVariable" type="number" min="0" max="10" step="0.1" value="1.5"></label>
+ </div>
+</div>
+<p class="note">가중치는 언제든 수정할 수 있으며, 값을 바꾸면 아래 월간 부담 점수와 구성원별 분배 비율이 즉시 다시 계산됩니다. ‘공동’ 담당은 해당 점수를 전체 구성원 수로 똑같이 나눕니다.</p>
+</section>
+<div class="summary">
+<div class="stat"><small>전체 업무</small><strong id="totalCount">97</strong></div>
+<div id="memberCounts" style="display:contents"></div>
+<div class="stat"><small>미정 업무</small><strong id="undecidedCount">97</strong></div>
+</div>
+<div class="toolbar">
+<button onclick="window.print()">인쇄 / PDF 저장</button>
+<button onclick="exportCSV()">CSV로 내보내기</button>
+<button class="light" onclick="resetAssignments()">책임 배정 초기화</button>
+<button class="light" onclick="expandAll(true)">전체 펼치기</button>
+<button class="light" onclick="expandAll(false)">전체 접기</button>
+<button onclick="addTask()">＋ 업무 추가</button>
+<button class="light" onclick="resetToDefault()">기본 목록으로 되돌리기</button>
+</div>
+<p class="note" id="saveStatus">변경 내용은 이 브라우저에 자동 저장됩니다.</p>
+<div class="filters">
+<input id="search" placeholder="업무명·세부 업무 검색">
+<select id="categoryFilter"><option value="">전체 분야</option></select>
+<select id="personFilter"><option value="">전체 담당 상태</option></select>
+<select id="intensityFilter"><option value="">모든 업무 강도</option><option>하</option><option>중</option><option>상</option><option>변동</option></select>
+</div>
+<p class="note">※ 아래 주기와 소요시간은 일반적인 2인 가구를 가정한 초안입니다. 실제 주거 형태·생활 습관·가전제품·반려동물 유무에 따라 조정하세요. 업무 강도는 시간뿐 아니라 육체적 부담과 계획·조정의 난이도를 함께 고려한 상대 평가입니다. 업무명·세부 내용·주기·강도·예상시간은 표에서 직접 수정할 수 있고, 각 분야 아래에서 업무를 추가하거나 삭제할 수 있습니다.</p>
+<div class="legend"><span>🟢 하: 부담이 작거나 짧은 업무</span><span>🟡 중: 일정한 시간·노력이 필요한 업무</span><span>🔴 상: 시간·체력 소모가 큰 업무</span><span>🟣 변동: 상황에 따라 크게 달라지는 업무</span></div>
+<div id="tables"></div>
+<section class="group workload-panel">
+  <h2>월간 집안일 부담 추정치 · 책임별 가중치 반영</h2>
+  <div class="workload-inner">
+    <div class="ratio-bar" id="ratioBar"></div>
+    <div class="ratio-legend" id="ratioLegend"></div>
+    <div class="workload-cards" id="workloadCards"></div>
+    <p class="note" id="calcNote"></p>
+    <p class="note" id="balanceMessage">책임을 배정하면 분배 비율이 여기에 표시됩니다.</p>
+  </div>
+</section>
+<div class="footer">
+<h3>책임 구분 및 운영 원칙</h3>
+<b>실행 책임</b>: 실제 작업을 수행하고 완료 상태를 확인하는 책임입니다.<br>
+<b>관리 책임</b>: 필요 시점을 파악하고 주기·일정을 계획하며, 누락되지 않도록 확인하는 책임입니다.<br>
+<b>구매 책임</b>: 필요한 물품·서비스를 파악하고 비교·주문·결제 및 재고 보충을 담당하는 책임입니다. 구매가 필요 없는 업무는 ‘해당 없음’으로 지정할 수 있습니다.<br>
+<b>공동</b>: 구성원이 함께 수행하거나 함께 의사결정하는 업무입니다. 공동으로 지정할 경우 구체적인 역할을 비고에 적는 것을 권장합니다. 해당 책임이 업무에 필요하지 않으면 ‘필요 없음’을 선택하세요.<br>
+<b>외주/자동</b>: 업체·정기배송·자동화 등으로 처리하는 업무입니다. 예약·품질 확인·비용 관리는 별도로 책임자를 지정하세요.<br>
+<b>목표 분배 기준</b>: 업무 개수보다 실제 소요시간과 업무 강도, 관리·조정 노동을 함께 고려해 월간 부담을 조정하는 것을 권장합니다.
+</div>
+</main>
+<script>
+const tasks = [{"id":1,"category":"식사 및 주방 관리","name":"식사 계획","detail":"주간 식단·메뉴 결정","cadence":"주 1회","intensity":"중","duration":"30–45분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":2,"category":"식사 및 주방 관리","name":"식재료 확인","detail":"냉장고·냉동실 재고 확인","cadence":"주 2회","intensity":"하","duration":"10–15분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":3,"category":"식사 및 주방 관리","name":"식재료 구매","detail":"장보기·온라인 식재료 주문","cadence":"주 2회","intensity":"중","duration":"45–90분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1~2회"},{"id":4,"category":"식사 및 주방 관리","name":"식재료 보관","detail":"소분·밀폐·냉장·냉동 정리","cadence":"주 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 구매 후"},{"id":5,"category":"식사 및 주방 관리","name":"식재료 관리","detail":"유통기한 확인·상한 식재료 폐기","cadence":"주 1회","intensity":"하","duration":"10–15분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":6,"category":"식사 및 주방 관리","name":"식사 준비","detail":"재료 손질·조리·상차림","cadence":"매일","intensity":"상","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시 / 매일"},{"id":7,"category":"식사 및 주방 관리","name":"식사 후 정리","detail":"식탁 정리·남은 음식 보관","cadence":"하루 2회","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매 식사 후"},{"id":8,"category":"식사 및 주방 관리","name":"설거지","detail":"식기·조리도구·냄비 세척","cadence":"하루 2회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매 식사 후"},{"id":9,"category":"식사 및 주방 관리","name":"식기 정리","detail":"건조·식기장 수납","cadence":"매일","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":10,"category":"식사 및 주방 관리","name":"음식물 쓰레기","detail":"분리·배출·통 세척","cadence":"주 3회","intensity":"중","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매일 또는 가득 찼을 때"},{"id":11,"category":"식사 및 주방 관리","name":"일반 주방 쓰레기","detail":"쓰레기통 비우기·봉투 교체","cadence":"주 3회","intensity":"하","duration":"5분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시 / 주 2~3회"},{"id":12,"category":"식사 및 주방 관리","name":"주방 청소","detail":"싱크대·가스레인지·인덕션 청소","cadence":"매일","intensity":"중","duration":"10–25분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매일 간단히 / 주 1회 집중"},{"id":13,"category":"식사 및 주방 관리","name":"주방 가전 관리","detail":"전자레인지·밥솥·에어프라이어 청소","cadence":"주 1회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 또는 사용 후"},{"id":14,"category":"식사 및 주방 관리","name":"주방 수납 관리","detail":"양념통·식기·조리도구 정리","cadence":"월 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":15,"category":"식사 및 주방 관리","name":"식수 관리","detail":"정수기 관리·생수 구매","cadence":"월 1회","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시 / 월 1회 점검"},{"id":16,"category":"식사 및 주방 관리","name":"주방 소모품 관리","detail":"수세미·행주·키친타월·세제 보충","cadence":"주 1회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 점검"},{"id":17,"category":"청소 및 위생 관리","name":"청소기 돌리기(거실·공용공간)","detail":"거실·복도 등 공용 바닥의 먼지와 머리카락 흡입","cadence":"주 3회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 2~3회"},{"id":18,"category":"청소 및 위생 관리","name":"청소기 돌리기(침실·각 방)","detail":"침실·각 방 바닥의 먼지와 머리카락 흡입","cadence":"주 2회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1~2회"},{"id":19,"category":"청소 및 위생 관리","name":"청소기 관리","detail":"먼지통 비우기·필터 청소","cadence":"주 1회","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 사용 후 / 주 1회 점검"},{"id":20,"category":"청소 및 위생 관리","name":"걸레로 바닥 닦기","detail":"거실·방·주방 바닥 물걸레질 및 오염 부분 닦기","cadence":"주 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":21,"category":"청소 및 위생 관리","name":"바닥 부분 청소(얼룩·음료 등)","detail":"바닥에 생긴 얼룩·음료·오염을 발견 즉시 닦기","cadence":"주 2회","intensity":"하","duration":"건별 2–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 즉시"},{"id":22,"category":"청소 및 위생 관리","name":"먼지 제거","detail":"가구·선반·창틀·가전제품","cadence":"주 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":23,"category":"청소 및 위생 관리","name":"화장실 청소","detail":"변기·세면대·바닥·벽면","cadence":"주 1회","intensity":"상","duration":"30–45분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":24,"category":"청소 및 위생 관리","name":"욕실 관리","detail":"샤워부스·욕조·배수구 주변","cadence":"주 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":25,"category":"청소 및 위생 관리","name":"욕실 용품 관리","detail":"샴푸·바디워시·휴지 등 보충","cadence":"주 1회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 점검"},{"id":26,"category":"청소 및 위생 관리","name":"거울 및 유리 청소","detail":"욕실 거울·창문·유리문","cadence":"주 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 / 필요 시"},{"id":27,"category":"청소 및 위생 관리","name":"배수구 관리","detail":"주방 및 욕실 배수구 청소","cadence":"주 1회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":28,"category":"청소 및 위생 관리","name":"곰팡이 관리","detail":"욕실·실리콘·창가 곰팡이 제거","cadence":"월 1회","intensity":"상","duration":"20–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 점검 / 발생 시"},{"id":29,"category":"청소 및 위생 관리","name":"환기","detail":"실내 환기·습도 관리","cadence":"매일","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":30,"category":"청소 및 위생 관리","name":"침구 관리","detail":"침대 정리·이불 털기","cadence":"매일","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매일 간단히 / 주 1회"},{"id":31,"category":"청소 및 위생 관리","name":"매트리스 관리","detail":"매트리스 청소·방향 전환","cadence":"월 1회","intensity":"중","duration":"20–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 분기별"},{"id":32,"category":"청소 및 위생 관리","name":"쓰레기 관리","detail":"방별 쓰레기통 비우기","cadence":"주 3회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시 / 주 2~3회"},{"id":33,"category":"청소 및 위생 관리","name":"분리수거","detail":"종이·플라스틱·캔·유리 분류","cadence":"주 2회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 배출 전 / 주 1~2회"},{"id":34,"category":"청소 및 위생 관리","name":"재활용품 배출","detail":"재활용품 정리 및 배출","cadence":"주 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 배출일 기준"},{"id":35,"category":"청소 및 위생 관리","name":"대청소","detail":"가구 이동·가구 밑과 뒤 청소","cadence":"분기 1회","intensity":"상","duration":"1–3시간","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":36,"category":"세탁 및 의류 관리","name":"세탁물 분류","detail":"색상·소재·세탁 방식별 분류","cadence":"주 3회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 세탁 전"},{"id":37,"category":"세탁 및 의류 관리","name":"세탁기 작동","detail":"세탁물·세제 투입 및 세탁","cadence":"주 3회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 2~4회"},{"id":38,"category":"세탁 및 의류 관리","name":"빨래 건조","detail":"건조대 널기·건조기 작동","cadence":"주 3회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 세탁 후"},{"id":39,"category":"세탁 및 의류 관리","name":"빨래 개기","detail":"세탁물 정리 및 개기","cadence":"주 3회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 세탁 후 / 주 2~4회"},{"id":40,"category":"세탁 및 의류 관리","name":"의류 수납","detail":"옷장 및 서랍 정리","cadence":"주 3회","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 세탁 후"},{"id":41,"category":"세탁 및 의류 관리","name":"침구 세탁","detail":"이불·베개 커버·침대 패드","cadence":"3주 1회","intensity":"상","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 2~4주 1회"},{"id":42,"category":"세탁 및 의류 관리","name":"수건 세탁","detail":"수건 세탁 및 수납","cadence":"주 3회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 2~3회"},{"id":43,"category":"세탁 및 의류 관리","name":"세탁기 관리","detail":"세탁조·세제통·필터 청소","cadence":"월 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":44,"category":"세탁 및 의류 관리","name":"건조기 관리","detail":"먼지 필터·내부 관리","cadence":"월 1회","intensity":"하","duration":"5–15분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 매 사용 후 / 월 1회"},{"id":45,"category":"세탁 및 의류 관리","name":"의류 특별 관리","detail":"다림질·드라이클리닝·얼룩 제거","cadence":"월 2회","intensity":"중","duration":"건별 10–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시"},{"id":46,"category":"세탁 및 의류 관리","name":"계절 의류 관리","detail":"계절별 옷 교체 및 보관","cadence":"분기 1회","intensity":"상","duration":"1–2시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 계절별"},{"id":47,"category":"세탁 및 의류 관리","name":"의류 정리","detail":"안 입는 옷 분류·기부·폐기","cadence":"분기 1회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":48,"category":"생활용품 및 가정 재고 관리","name":"생필품 재고 확인","detail":"휴지·세제·샴푸 등 재고 파악","cadence":"주 1회","intensity":"하","duration":"10–15분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":49,"category":"생활용품 및 가정 재고 관리","name":"생필품 구매","detail":"생활용품 구매 및 주문","cadence":"월 2회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1~2회 / 필요 시"},{"id":50,"category":"생활용품 및 가정 재고 관리","name":"생필품 정리","detail":"구매 물품 정리 및 수납","cadence":"월 2회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 구매 후"},{"id":51,"category":"생활용품 및 가정 재고 관리","name":"소모품 교체","detail":"전구·건전지·필터 등 교체","cadence":"월 1회","intensity":"중","duration":"건별 5–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시"},{"id":52,"category":"생활용품 및 가정 재고 관리","name":"비품 관리","detail":"공구·청소도구·생활용품 관리","cadence":"분기 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":53,"category":"생활용품 및 가정 재고 관리","name":"수납장 정리","detail":"팬트리·신발장·수납장 정리","cadence":"월 1회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":54,"category":"생활용품 및 가정 재고 관리","name":"냉장고 정리","detail":"냉장고 선반 및 서랍 청소","cadence":"월 1회","intensity":"상","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":55,"category":"생활용품 및 가정 재고 관리","name":"물품 폐기","detail":"불필요한 물품 분류 및 배출","cadence":"월 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 필요 시"},{"id":56,"category":"가정 유지보수 및 시설 관리","name":"가전제품 관리","detail":"가전제품 작동 상태 확인","cadence":"월 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":57,"category":"가정 유지보수 및 시설 관리","name":"가전제품 청소","detail":"에어컨·공기청정기·제습기 등","cadence":"월 1회","intensity":"중","duration":"20–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 계절별 집중"},{"id":58,"category":"가정 유지보수 및 시설 관리","name":"필터 교체","detail":"정수기·공기청정기·환풍기 필터","cadence":"분기 1회","intensity":"중","duration":"건별 10–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 제품 권장 주기"},{"id":59,"category":"가정 유지보수 및 시설 관리","name":"시설 점검","detail":"수도·전기·가스 상태 확인","cadence":"월 1회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":60,"category":"가정 유지보수 및 시설 관리","name":"간단한 수리","detail":"나사 조임·가구 조립·간단 보수","cadence":"월 1회","intensity":"중","duration":"건별 15–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 필요 시"},{"id":61,"category":"가정 유지보수 및 시설 관리","name":"고장 대응","detail":"고장 신고·수리기사 예약 및 응대","cadence":"분기 1회","intensity":"중","duration":"건별 20–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 시"},{"id":62,"category":"가정 유지보수 및 시설 관리","name":"방충 관리","detail":"벌레 예방·방충망 및 배수구 관리","cadence":"월 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 계절별"},{"id":63,"category":"가정 유지보수 및 시설 관리","name":"계절 관리","detail":"난방·냉방·제습·가습 관리","cadence":"주 1회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 계절별 / 매일 필요 시"},{"id":64,"category":"가정 유지보수 및 시설 관리","name":"창문 관리","detail":"창문 및 방충망 청소","cadence":"분기 1회","intensity":"상","duration":"30–90분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":65,"category":"가정 유지보수 및 시설 관리","name":"안전 관리","detail":"화재경보기·소화기·비상용품 확인","cadence":"분기 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":66,"category":"가정 운영 및 행정 업무","name":"공과금 관리","detail":"전기·수도·가스 요금 확인 및 납부","cadence":"월 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":67,"category":"가정 운영 및 행정 업무","name":"통신비 관리","detail":"인터넷·휴대전화 요금 관리","cadence":"월 1회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":68,"category":"가정 운영 및 행정 업무","name":"주거비 관리","detail":"관리비·월세 등 확인 및 납부","cadence":"월 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":69,"category":"가정 운영 및 행정 업무","name":"가계부 관리","detail":"가정 지출 기록 및 관리","cadence":"주 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":70,"category":"가정 운영 및 행정 업무","name":"예산 관리","detail":"월별 생활비 계획","cadence":"월 1회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":71,"category":"가정 운영 및 행정 업무","name":"계약 관리","detail":"보험·정기구독·각종 계약 갱신","cadence":"분기 1회","intensity":"중","duration":"건별 15–45분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 분기 1회 점검 / 만기 시"},{"id":72,"category":"가정 운영 및 행정 업무","name":"우편물 관리","detail":"우편물 수령 및 정리","cadence":"주 2회","intensity":"하","duration":"5–10분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1~2회"},{"id":73,"category":"가정 운영 및 행정 업무","name":"택배 관리","detail":"택배 수령·개봉·반품","cadence":"주 2회","intensity":"하","duration":"건별 5–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 시"},{"id":74,"category":"가정 운영 및 행정 업무","name":"일정 관리","detail":"가족 일정 및 예약 관리","cadence":"주 1회","intensity":"중","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 / 수시"},{"id":75,"category":"가정 운영 및 행정 업무","name":"서비스 예약","detail":"병원·정비소·청소 등 예약","cadence":"월 1회","intensity":"중","duration":"건별 10–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 시"},{"id":76,"category":"가정 운영 및 행정 업무","name":"민원 및 행정","detail":"주민센터·관공서 관련 업무","cadence":"2개월 1회","intensity":"중","duration":"건별 30–90분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 시"},{"id":77,"category":"가정 운영 및 행정 업무","name":"가정 기록 관리","detail":"보증서·영수증·계약서 보관","cadence":"월 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":78,"category":"가족 생활 및 외부 활동","name":"외식 계획","detail":"외식 장소 및 메뉴 결정","cadence":"주 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 또는 필요 시"},{"id":79,"category":"가족 생활 및 외부 활동","name":"외부 활동 계획","detail":"여행·나들이·가족 행사 계획","cadence":"월 1회","intensity":"중","duration":"30–90분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 행사 전"},{"id":80,"category":"가족 생활 및 외부 활동","name":"여행 준비","detail":"숙소·교통편·준비물 예약 및 준비","cadence":"반기 1회","intensity":"상","duration":"1–3시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 여행 전"},{"id":81,"category":"가족 생활 및 외부 활동","name":"경조사 관리","detail":"가족 및 지인 경조사 일정 관리","cadence":"월 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 점검"},{"id":82,"category":"가족 생활 및 외부 활동","name":"선물 준비","detail":"생일·기념일·명절 선물 구매","cadence":"2개월 1회","intensity":"중","duration":"건별 30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 행사 전"},{"id":83,"category":"가족 생활 및 외부 활동","name":"가족 연락","detail":"가족 간 일정 조율 및 연락","cadence":"주 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 / 수시"},{"id":84,"category":"가족 생활 및 외부 활동","name":"차량 관리","detail":"주유·세차·차량 내부 청소","cadence":"주 1회","intensity":"중","duration":"20–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1회 점검 / 월 1회 세차"},{"id":85,"category":"가족 생활 및 외부 활동","name":"차량 행정","detail":"자동차 보험·정비·검사 일정 관리","cadence":"월 1회","intensity":"중","duration":"건별 20–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 점검 / 만기 시"},{"id":86,"category":"기타 및 비정기 업무","name":"식물 관리","detail":"물 주기·가지치기·분갈이","cadence":"주 2회","intensity":"하","duration":"10–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 주 1~2회 / 계절별"},{"id":87,"category":"기타 및 비정기 업무","name":"베란다 관리","detail":"베란다 청소 및 정리","cadence":"월 1회","intensity":"중","duration":"20–40분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":88,"category":"기타 및 비정기 업무","name":"신발 관리","detail":"신발 세척·건조·정리","cadence":"월 1회","intensity":"중","duration":"15–30분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 월 1회 / 필요 시"},{"id":89,"category":"기타 및 비정기 업무","name":"현관 관리","detail":"현관 바닥 청소 및 신발장 정리","cadence":"주 1회","intensity":"하","duration":"10–20분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":90,"category":"기타 및 비정기 업무","name":"계절별 대청소","detail":"봄·가을 계절 청소","cadence":"반기 1회","intensity":"상","duration":"2–4시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 연 2회"},{"id":91,"category":"기타 및 비정기 업무","name":"이사 준비","detail":"짐 정리·업체 예약·주소 변경","cadence":"3년 1회","intensity":"상","duration":"총 10–20시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 이사 시"},{"id":92,"category":"기타 및 비정기 업무","name":"이사 후 정리","detail":"가구 배치·수납·생활환경 구축","cadence":"3년 1회","intensity":"상","duration":"총 10–20시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 이사 시"},{"id":93,"category":"기타 및 비정기 업무","name":"손님맞이","detail":"방문 전 청소·침구 및 식사 준비","cadence":"2개월 1회","intensity":"상","duration":"1–3시간","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 방문 전"},{"id":94,"category":"기타 및 비정기 업무","name":"손님맞이 후 정리","detail":"식기 세척·공간 정리","cadence":"2개월 1회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 방문 후"},{"id":95,"category":"기타 및 비정기 업무","name":"재난 대비","detail":"비상식량·비상용품 점검","cadence":"반기 1회","intensity":"중","duration":"30–60분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":96,"category":"기타 및 비정기 업무","name":"불필요한 물건 정리","detail":"중고 판매·기부·폐기","cadence":"분기 1회","intensity":"중","duration":"30–90분","execute":"미정","manage":"미정","purchase":"미정","notes":""},{"id":97,"category":"기타 및 비정기 업무","name":"기타 돌발 업무","detail":"예상하지 못한 가정 내 문제 해결","cadence":"월 1회","intensity":"변동","duration":"건별 상이","execute":"미정","manage":"미정","purchase":"미정","notes":"기존 주기: 발생 시"}];
+// 가족 구성원 (이름·목표 비율 %). 책임 배정에는 이름이 저장되며, 이름을 바꾸면 배정도 함께 바뀝니다.
+const DEFAULT_MEMBERS = [{name:'현수',target:30},{name:'정훈',target:70}];
+let members = DEFAULT_MEMBERS.map(m=>({...m}));
+const SPECIAL = ['미정','공동','외주/자동','필요 없음'];
+const MEMBER_COLORS = ['#8aa6c3','#233e5e','#c9905a','#5f8f6e','#9b6fa8','#c25b56','#4f9bb0','#7d7d7d'];
+const people = () => ['미정',...members.map(m=>m.name),'공동','외주/자동','필요 없음'];
+const memberColor = i => MEMBER_COLORS[i % MEMBER_COLORS.length];
+const escapeHTML = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function renderMembers(){
+ document.getElementById('memberList').innerHTML = members.map((m,i)=>`<div class="member-row">
+  <span class="dot" style="background:${memberColor(i)}"></span>
+  <input class="name" value="${escapeAttr(m.name)}" aria-label="구성원 이름" onchange="renameMember(${i},this)">
+  <label>목표 <input class="target" type="number" min="0" max="100" step="1" value="${m.target??''}" aria-label="목표 비율" oninput="setTarget(${i},this.value)">%</label>
+  <button class="delete-btn" onclick="removeMember(${i})">삭제</button><span></span></div>`).join('');
+ const names = members.map(m=>m.name);
+ document.getElementById('memberNames').textContent = names.join('·');
+ const pf = document.getElementById('personFilter'), cur = pf.value;
+ pf.innerHTML = '<option value="">전체 담당 상태</option>' + people().map(p=>`<option>${escapeHTML(p)}</option>`).join('');
+ pf.value = people().includes(cur) ? cur : '';
+ updateTargetSum();
+}
+function updateTargetSum(){
+ const el=document.getElementById('targetSum'), set=members.filter(m=>m.target!==''&&m.target!=null);
+ if(!set.length){el.textContent='목표 비율 미설정';el.className='target-sum';return}
+ const sum=members.reduce((a,m)=>a+(Number(m.target)||0),0);
+ el.textContent='목표 합계 '+sum+'%'+(sum===100?'':' · 100%가 되도록 맞춰 주세요');
+ el.className='target-sum'+(sum===100?'':' warn');
+}
+function renameMember(i,input){
+ const old=members[i].name, name=input.value.trim();
+ const err = !name ? '이름을 입력하세요.'
+  : SPECIAL.includes(name) ? `'${name}'은(는) 담당 상태 이름이라 쓸 수 없습니다.`
+  : members.some((m,k)=>k!==i&&m.name===name) ? '같은 이름의 구성원이 이미 있습니다.' : '';
+ if(err){alert(err);input.value=old;return}
+ if(name===old) return;
+ members[i].name=name;
+ tasks.forEach(t=>['execute','manage','purchase'].forEach(r=>{if(t[r]===old)t[r]=name}));
+ renderMembers();render();
+}
+function setTarget(i,v){members[i].target = v===''?'':Number(v);updateTargetSum();updateStats()}
+function addMember(){
+ let n=members.length+1, name;
+ do{name='구성원 '+n++}while(members.some(m=>m.name===name));
+ members.push({name,target:''});
+ renderMembers();render();
+ const inputs=document.querySelectorAll('#memberList .name');inputs[inputs.length-1].select();
+}
+function removeMember(i){
+ if(members.length<=1){alert('구성원은 최소 1명이 필요합니다.');return}
+ const name=members[i].name;
+ const n=tasks.reduce((a,t)=>a+['execute','manage','purchase'].filter(r=>t[r]===name).length,0);
+ if(!confirm(`'${name}' 구성원을 삭제할까요?`+(n?` 이 구성원에게 배정된 책임 ${n}건은 '미정'으로 바뀝니다.`:''))) return;
+ tasks.forEach(t=>['execute','manage','purchase'].forEach(r=>{if(t[r]===name)t[r]='미정'}));
+ members.splice(i,1);
+ renderMembers();render();
+}
+// 수행 주기 선택지와 월간 환산 횟수 (주 단위는 52주/12개월 기준)
+const CADENCES = [
+ ['하루 2회',60],['매일',30],['주 5회',5*52/12],['주 4회',4*52/12],['주 3회',3*52/12],['주 2회',2*52/12],['주 1회',52/12],
+ ['2주 1회',26/12],['3주 1회',52/3/12],['월 2회',2],['월 1회',1],['2개월 1회',1/2],['분기 1회',1/3],['반기 1회',1/6],
+ ['1년 1회',1/12],['2년 1회',1/24],['3년 1회',1/36],['5년 1회',1/60]
+];
+const CADENCE_PER_MONTH = Object.fromEntries(CADENCES);
+function cadenceOptions(value){
+ const known = value in CADENCE_PER_MONTH;
+ return (known?'':`<option selected value="${escapeAttr(value)}">${escapeAttr(value)} (선택 필요)</option>`)+
+  CADENCES.map(([c])=>`<option ${c===value?'selected':''}>${c}</option>`).join('');
+}
+const STORAGE_KEY = 'household-chores-v1';
+const WEIGHT_IDS = ['weightExecute','weightManage','weightPurchase','intensityLow','intensityMid','intensityHigh','intensityVariable'];
+function saveState(){
+ try{
+  const weights = Object.fromEntries(WEIGHT_IDS.map(id=>[id,document.getElementById(id).value]));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({tasks,members,weights,savedAt:new Date().toISOString()}));
+  const el=document.getElementById('saveStatus'); if(el) el.textContent='자동 저장됨 · '+new Date().toLocaleTimeString('ko-KR');
+ }catch(e){const el=document.getElementById('saveStatus'); if(el) el.textContent='⚠ 이 브라우저에서는 자동 저장이 되지 않습니다. CSV로 내보내 보관하세요.';}
+}
+function loadState(){
+ try{
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+  if(!saved) return;
+  if(Array.isArray(saved.tasks)) tasks.splice(0, tasks.length, ...saved.tasks);
+  if(Array.isArray(saved.members) && saved.members.length) members = saved.members;
+  if(saved.weights) WEIGHT_IDS.forEach(id=>{ if(saved.weights[id]!=null) document.getElementById(id).value=saved.weights[id]; });
+  const el=document.getElementById('saveStatus'); if(el && saved.savedAt) el.textContent='저장된 내용을 불러왔습니다 · 마지막 저장 '+new Date(saved.savedAt).toLocaleString('ko-KR');
+ }catch(e){}
+}
+function resetToDefault(){
+ if(!confirm('저장된 내용을 모두 지우고 처음 기본 목록으로 되돌릴까요? 되돌린 뒤에는 복구할 수 없습니다.')) return;
+ try{localStorage.removeItem(STORAGE_KEY)}catch(e){}
+ location.reload();
+}
+const tables = document.getElementById('tables');
+const categoryFilter = document.getElementById('categoryFilter');
+[...new Set(tasks.map(t=>t.category))].forEach(c=>{let o=document.createElement('option');o.value=c;o.textContent=c;categoryFilter.append(o)});
+function selectHTML(field,value,id){return `<select class="person" aria-label="${field}" onchange="update(${id},'${field}',this.value)">${people().map(p=>`<option ${p===value?'selected':''}>${escapeHTML(p)}</option>`).join('')}</select>`}
+function intensityClass(v){return v==='하'?'low':v==='중'?'mid':v==='상'?'high':'variable'}
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase(), cat=categoryFilter.value, person=document.getElementById('personFilter').value, inten=document.getElementById('intensityFilter').value;
+ tables.innerHTML='';
+ const visible=tasks.filter(t=>(!q||(t.name+t.detail+t.category).toLowerCase().includes(q))&&(!cat||t.category===cat)&&(!inten||t.intensity===inten)&&(!person||[t.execute,t.manage,t.purchase].includes(person)));
+ const groups=[...new Set(visible.map(t=>t.category))];
+ groups.forEach((g,gi)=>{
+  const items=visible.filter(t=>t.category===g);
+  const section=document.createElement('section');section.className='group';
+  section.innerHTML=`<h2><span>${g}</span> <span style="font-weight:400;font-size:12px;color:#718096">(${items.length}개 업무)</span></h2>`;
+  const wrap=document.createElement('div');wrap.className='table-wrap';
+  const table=document.createElement('table');
+  table.innerHTML='<colgroup><col style="width:44px"><col style="width:15%"><col style="width:20%"><col style="width:104px"><col style="width:66px"><col style="width:96px"><col style="width:90px"><col style="width:90px"><col style="width:90px"><col><col style="width:64px"></colgroup><thead><tr><th class="num">번호</th><th>업무</th><th>세부 업무</th><th>수행 주기</th><th>강도</th><th>예상 소요</th><th>실행 책임</th><th>관리 책임</th><th>구매 책임</th><th>비고</th><th class="del">삭제</th></tr></thead>';
+  const tbody=document.createElement('tbody');
+  items.forEach(t=>{
+   const tr=document.createElement('tr');
+   tr.innerHTML=`<td class="num">${t.id}</td>
+   <td class="task edit-cell"><input value="${escapeAttr(t.name)}" aria-label="업무명" onchange="update(${t.id},'name',this.value)"></td>
+   <td class="detail edit-cell"><input value="${escapeAttr(t.detail)}" aria-label="세부 업무" onchange="update(${t.id},'detail',this.value)"></td>
+   <td class="cadence edit-cell"><select aria-label="수행 주기" onchange="update(${t.id},'cadence',this.value)">${cadenceOptions(t.cadence)}</select></td>
+   <td class="intensity edit-cell"><select aria-label="업무 강도" onchange="update(${t.id},'intensity',this.value)">${['하','중','상','변동'].map(v=>`<option ${v===t.intensity?'selected':''}>${v}</option>`).join('')}</select></td>
+   <td class="duration edit-cell"><input value="${escapeAttr(t.duration)}" aria-label="예상 소요시간" onchange="update(${t.id},'duration',this.value)"></td>
+   <td class="resp">${selectHTML('execute',t.execute,t.id)}</td><td class="resp">${selectHTML('manage',t.manage,t.id)}</td><td class="resp">${selectHTML('purchase',t.purchase,t.id)}</td>
+   <td class="notes"><input value="${escapeAttr(t.notes)}" placeholder="메모" onchange="update(${t.id},'notes',this.value)"></td>
+   <td class="del"><button class="delete-btn" title="이 업무 삭제" onclick="deleteTask(${t.id})">삭제</button></td>`;
+   tbody.append(tr);
+  });
+  table.append(tbody);wrap.append(table);section.append(wrap);
+  const add=document.createElement('button');add.className='add-in-category';add.textContent='＋ 이 분야에 업무 추가';add.onclick=()=>addTask(g);section.append(add);
+  tables.append(section);
+ });
+ updateStats();
+}
+function escapeAttr(s){return String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')}
+function update(id,field,value){const t=tasks.find(x=>x.id===id);if(t)t[field]=value;updateStats()}
+
+function addTask(category){
+ const chosen=category || categoryFilter.value || tasks[0].category;
+ const id=Math.max(0,...tasks.map(t=>t.id))+1;
+ tasks.push({id,category:chosen,name:'새 업무',detail:'세부 업무를 입력하세요',cadence:'월 1회',intensity:'중',duration:'30분',execute:'미정',manage:'미정',purchase:'미정',notes:''});
+ render();
+ const search=document.getElementById('search'); search.value='';
+ categoryFilter.value='';
+ render();
+}
+function deleteTask(id){
+ const t=tasks.find(x=>x.id===id);
+ if(!t || !confirm(`'${t.name}' 업무를 목록에서 삭제할까요?`)) return;
+ const i=tasks.findIndex(x=>x.id===id); if(i>=0) tasks.splice(i,1);
+ render();
+}
+function updateStats(){
+ document.getElementById('totalCount').textContent=tasks.length;
+ document.getElementById('memberCounts').innerHTML=members.map(m=>`<div class="stat"><small>${escapeHTML(m.name)} 실행 담당</small><strong>${tasks.filter(t=>t.execute===m.name).length}</strong></div>`).join('');
+ document.getElementById('undecidedCount').textContent=tasks.filter(t=>t.execute==='미정').length;
+ // Monthly workload estimate: task minutes × monthly frequency × intensity × responsibility weight.
+ const roleWeight={
+   execute:Number(document.getElementById('weightExecute').value)||0,
+   manage:Number(document.getElementById('weightManage').value)||0,
+   purchase:Number(document.getElementById('weightPurchase').value)||0
+ };
+ const intensityWeight={
+   '하':Number(document.getElementById('intensityLow').value)||0,
+   '중':Number(document.getElementById('intensityMid').value)||0,
+   '상':Number(document.getElementById('intensityHigh').value)||0,
+   '변동':Number(document.getElementById('intensityVariable').value)||0
+ };
+ function monthlyFrequency(c){
+   return CADENCE_PER_MONTH[c] ?? 1;
+ }
+ // 예상 소요시간 → 분. '분'·'시간'·'일'(1일 = 8시간 작업) 단위를 인식하며, 범위면 중간값을 씁니다.
+ // 예: '30–45분' → 37.5, '1–3시간' → 120, '1시간 30분' → 90, '총 10–20시간' → 900
+ function minutes(duration){
+   const s=(duration||'').replace(/\s+/g,' ');
+   const unitOf=u=>u==='시간'?60:u==='일'?480:1;
+   // 'N시간 M분' 형태
+   const hm=s.match(/(\d+(?:\.\d+)?)\s*시간\s*(\d+(?:\.\d+)?)\s*분/);
+   if(hm) return Number(hm[1])*60+Number(hm[2]);
+   const tokens=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(시간|분|일)?/g)].map(m=>({n:Number(m[1]),u:m[2]}));
+   if(!tokens.length) return 20;
+   const lastUnit=[...tokens].reverse().find(t=>t.u)?.u;
+   const vals=tokens.slice(0,2).map(t=>t.n*unitOf(t.u||lastUnit));
+   return vals.length>1?(vals[0]+vals[1])/2:vals[0];
+ }
+ const pts=Object.fromEntries(members.map(m=>[m.name,0]));
+ tasks.forEach(t=>{
+   const base=minutes(t.duration)*monthlyFrequency(t.cadence)*(intensityWeight[t.intensity]||1.5);
+   ['execute','manage','purchase'].forEach(role=>{
+     const person=t[role], points=base*roleWeight[role];
+     if(person in pts) pts[person]+=points;
+     else if(person==='공동') members.forEach(m=>pts[m.name]+=points/members.length);
+   });
+ });
+ const total=Object.values(pts).reduce((x,y)=>x+y,0);
+ const shares=members.map(m=>total?pts[m.name]/total*100:0);
+ // 정수 비율(합 100): 최대 잉여 방식
+ const ints=shares.map(Math.floor), rem=100-ints.reduce((x,y)=>x+y,0);
+ shares.map((v,i)=>[v-Math.floor(v),i]).sort((x,y)=>y[0]-x[0]).slice(0,total?rem:0).forEach(([,i])=>ints[i]++);
+ const names=members.map(m=>escapeHTML(m.name));
+ document.getElementById('ratioBar').innerHTML=members.map((m,i)=>`<span title="${names[i]} ${shares[i].toFixed(1)}%" style="width:${shares[i]}%;background:${memberColor(i)}"></span>`).join('');
+ document.getElementById('ratioLegend').innerHTML=members.map((m,i)=>`<span><i style="background:${memberColor(i)}"></i>${names[i]} <b>${shares[i].toFixed(1)}%</b></span>`).join('');
+ const hasTarget=members.some(m=>m.target!==''&&m.target!=null);
+ document.getElementById('workloadCards').innerHTML=members.map((m,i)=>`<div class="stat"><small><b>${names[i]}</b> 월간 부담 점수</small><strong>${Math.round(pts[m.name]).toLocaleString()}점</strong><em>비율 ${shares[i].toFixed(1)}%${hasTarget?' · 목표 '+(Number(m.target)||0)+'%':''}</em></div>`).join('')+
+  `<div class="stat"><small>현재 분배 비율 (${names.join(' : ')})</small><strong>${total?ints.join(' : '):members.map(()=>0).join(' : ')}</strong></div>`;
+ document.getElementById('calcNote').textContent=`계산 기준: 실행 책임 ${roleWeight.execute}, 관리 책임 ${roleWeight.manage}, 구매 책임 ${roleWeight.purchase}의 가중치와 업무 강도(하 ${intensityWeight['하']} / 중 ${intensityWeight['중']} / 상 ${intensityWeight['상']} / 변동 ${intensityWeight['변동']}), 예상 소요시간, 수행 주기를 곱한 추정치입니다. ‘공동’은 전체 구성원 ${members.length}명이 똑같이 나누고, ‘필요 없음’·‘외주/자동’·‘미정’은 개인 부담에 포함하지 않습니다.`;
+ const cur=members.map((m,i)=>`${m.name} ${shares[i].toFixed(1)}%`).join(' · ');
+ const diff=members.map((m,i)=>{const d=shares[i]-(Number(m.target)||0);return `${m.name} ${d>=0?'+':'−'}${Math.abs(d).toFixed(1)}%p`}).join(', ');
+ const msg=!total?'실행·관리·구매 책임을 배정하면 분배 비율이 표시됩니다.'
+  :hasTarget?`현재 추정 분배는 ${cur}입니다. 목표(${members.map(m=>m.name+' '+(Number(m.target)||0)+'%').join(' · ')}) 대비 ${diff}.`
+  :`현재 추정 분배는 ${cur}입니다.`;
+ document.getElementById('balanceMessage').textContent=msg;
+ saveState();
+}
+function resetAssignments(){if(!confirm('모든 실행·관리·구매 책임을 미정으로 초기화할까요? (업무 목록·주기·비고는 유지됩니다)'))return;tasks.forEach(t=>{t.execute=t.manage=t.purchase='미정'});render()}
+function expandAll(open){document.querySelectorAll('.group .table-wrap').forEach(x=>x.style.display=open?'block':'none')}
+function exportCSV(){
+ const headers=['번호','분야','업무','세부 업무','수행 주기','업무 강도','예상 소요','실행 책임','관리 책임','구매 책임','비고'];
+ const vals=tasks.map(t=>[t.id,t.category,t.name,t.detail,t.cadence,t.intensity,t.duration,t.execute,t.manage,t.purchase,t.notes]);
+ const csv=[headers,...vals].map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='가정생활-집안일-분배표.csv';a.click();URL.revokeObjectURL(url);
+}
+['search','categoryFilter','personFilter','intensityFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='search'?'input':'change',render));
+WEIGHT_IDS.forEach(id=>{
+ document.getElementById(id).addEventListener('input',updateStats);
+});
+loadState();
+renderMembers();
+render();
+</script></body></html>
